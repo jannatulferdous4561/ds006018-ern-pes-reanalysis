@@ -4,11 +4,6 @@ import pandas as pd
 from scipy import integrate, special, stats
 import statsmodels.formula.api as smf
 
-# ==============================================================================
-# 04_congruency_matched_PES_sensitivity.py
-# Standalone, fully reproducible sensitivity pipeline for congruency-matched PES.
-# ==============================================================================
-
 DATA_ROOT = Path("data")
 OUT_DIR = Path("congruency_matched_pes_outputs")
 OUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -19,13 +14,10 @@ REF_CANDIDATES = [
 ]
 ref_path = next((p for p in REF_CANDIDATES if p.exists()), None)
 if ref_path is None:
-    raise FileNotFoundError("Reference dataset (public_analysis_dataset_minimized.csv or final_ern_ses_dataset_v3.csv) not found.")
+    raise FileNotFoundError("Reference dataset not found.")
 if not DATA_ROOT.exists():
     raise FileNotFoundError(f"Event directory not found: {DATA_ROOT}. Run 01_extract_erp_and_behavior.py first.")
 
-# ------------------------------------------------------------------------------
-# 1. Load Reference Dataset & Document Sample Flow (N=59 -> N=58 -> N=52)
-# ------------------------------------------------------------------------------
 df_ref = pd.read_csv(ref_path)
 df_ref["participant_id"] = df_ref["participant_id"].astype(str)
 assert len(df_ref) == 59, f"Expected 59 valid ERP records, got {len(df_ref)}"
@@ -40,11 +32,7 @@ df_ref["Childhood_Subj_SES"] = pd.to_numeric(df_ref["Subjective_SES"], errors="c
 df_ref["Food_Insecurity"] = pd.to_numeric(df_ref["Food_Insecurity_Composite"], errors="coerce")
 df_ref["HNC_Adversity"] = pd.to_numeric(df_ref["HNC_Adversity_Composite"], errors="coerce")
 
-# ------------------------------------------------------------------------------
-# 2. Official Stimulus-Response & Flanker Congruency Functions
-# ------------------------------------------------------------------------------
 def classify_flanker_official(stim_code: str, resp_code: str):
-    """Official ds006018 BIDS stimulus-response accuracy mapping."""
     s = "".join(str(stim_code).split())
     r = "".join(str(resp_code).split())
     if len(s) == 3 and len(r) == 4 and s.startswith("S") and r.startswith("S") and r[2:4] == s[1:3]:
@@ -52,7 +40,6 @@ def classify_flanker_official(stim_code: str, resp_code: str):
     return np.nan
 
 def get_congruency(stim_code: str):
-    """S11/S22 = congruent (flanker == target); S12/S21 = incongruent."""
     s = "".join(str(stim_code).split())
     if len(s) != 3 or not s.startswith("S") or s[1:3] not in {"11", "12", "21", "22"}:
         return np.nan
@@ -61,9 +48,6 @@ def get_congruency(stim_code: str):
 STIM_CODES = {"S 11", "S 12", "S 21", "S 22"}
 RESP_CODES = {"S111", "S112", "S121", "S122", "S211", "S212", "S221", "S222"}
 
-# ------------------------------------------------------------------------------
-# 3. Extract Valid Trials, Non-Overlapping C-E-C Triplets & Matched Triplets
-# ------------------------------------------------------------------------------
 participant_rows = []
 triplet_rows = []
 
@@ -71,13 +55,10 @@ for sub in df_ref["participant_id"]:
     ev_path = DATA_ROOT / sub / "eeg" / f"{sub}_task-flanker_events.tsv"
     if not ev_path.exists():
         raise FileNotFoundError(f"Missing events file: {ev_path}")
-
     ev = pd.read_csv(ev_path, sep="\t")
     ev["code"] = ev["value"].astype(str).str.strip()
-
     trials = []
     last_stim, last_time, stim_idx = None, None, -1
-
     for _, row in ev.iterrows():
         code = row["code"]
         if code in STIM_CODES:
@@ -97,10 +78,7 @@ for sub in df_ref["participant_id"]:
                             "rt": float(rt),
                         })
             last_stim, last_time = None, None
-
     df_t = pd.DataFrame(trials).sort_values("orig_idx").reset_index(drop=True)
-
-    # A. Original unconstrained non-overlapping C-E-C triplets
     orig_diffs = []
     last_used = -2
     for i in range(1, len(df_t) - 1):
@@ -112,7 +90,6 @@ for sub in df_ref["participant_id"]:
                 orig_diffs.append(float(post["rt"] - pre["rt"]))
                 last_used = int(post["orig_idx"])
 
-    # B. Congruency-matched non-overlapping C-E-C triplets
     matched_diffs = []
     n_cong_matched = 0
     n_incong_matched = 0
@@ -161,17 +138,10 @@ df_part_pes = pd.DataFrame(participant_rows)
 df_triplets = pd.DataFrame(triplet_rows)
 df_merged = df_ref.merge(df_part_pes, on="participant_id", how="left")
 
-# ------------------------------------------------------------------------------
-# 4. Original PES Parity Validation
-# ------------------------------------------------------------------------------
 df_merged["PES_Diff_From_Stored_ms"] = df_merged["Reconstructed_Original_PES_ms"] - df_merged["PES_ms"]
-df_merged["Triplet_Count_Diff"] = df_merged["Reconstructed_Original_Triplets"] - df_merged["NonOverlap_PES_Triplets"]
 max_abs_diff = df_merged["PES_Diff_From_Stored_ms"].dropna().abs().max()
 assert max_abs_diff <= 0.0051, f"PES parity check failed: max abs diff = {max_abs_diff}"
 
-# ------------------------------------------------------------------------------
-# 5. Strict Complete-Case Regression & JZS Bayes Factors (N = 52; Table 2d)
-# ------------------------------------------------------------------------------
 preds = ["Parental_Edu", "Childhood_Subj_SES", "Food_Insecurity", "HNC_Adversity"]
 req_cols = preds + ["Delta_ERN_Frontocentral_uV", "PES_ms", "Matched_PES_ms"]
 df_n52 = df_merged.dropna(subset=req_cols).copy().reset_index(drop=True)
@@ -205,33 +175,27 @@ for term in hc3_fit.params.index:
         "Specification": "Congruency-Matched (N=52)",
         "Outcome": "PES (ms)",
         "N": len(df_n52),
-"df_resid": int(hc3_fit.df_resid),
-"Term": term,
-"b": round(float(hc3_fit.params[term]), 4),
-"SE_HC3": round(float(hc3_fit.bse[term]), 4),
-"t_HC3": round(float(hc3_fit.tvalues[term]), 4),
-"p_HC3": round(float(hc3_fit.pvalues[term]), 4),
-"R2": round(float(ols_fit.rsquared), 4),
-"HC3_Wald_F": f"{float(wald_res.statistic):.2f} (p={float(wald_res.pvalue):.3f})",
-"OLS_F": f"{float(ols_fit.fvalue):.2f} (p={float(ols_fit.f_pvalue):.3f})",
-"JZS_BF01_Span": f"{bf01_narrow:.2f}–{bf01_ultrawide:.2f}",
-})
+        "df_resid": int(hc3_fit.df_resid),
+        "Term": term,
+        "b": round(float(hc3_fit.params[term]), 4),
+        "SE_HC3": round(float(hc3_fit.bse[term]), 4),
+        "t_HC3": round(float(hc3_fit.tvalues[term]), 4),
+        "p_HC3": round(float(hc3_fit.pvalues[term]), 4),
+        "R2": round(float(ols_fit.rsquared), 4),
+        "HC3_Wald_F": f"{float(wald_res.statistic):.2f} (p={float(wald_res.pvalue):.3f})",
+        "OLS_F": f"{float(ols_fit.fvalue):.2f} (p={float(ols_fit.f_pvalue):.3f})",
+        "JZS_BF01_Span": f"{bf01_narrow:.2f}–{bf01_ultrawide:.2f}",
+    })
+
 df_reg_out = pd.DataFrame(reg_rows)
-
-------------------------------------------------------------------------------
-
-
-6. Split-Half Reliability (Odd-Even Triplets, >= 4 Matched Triplets)
-
-
-------------------------------------------------------------------------------
-
 df_rel = df_n52[df_n52["Matched_Triplets"] >= 4].dropna(subset=["Matched_PES_Odd_ms", "Matched_PES_Even_ms"])
 r_half, _ = stats.pearsonr(df_rel["Matched_PES_Odd_ms"], df_rel["Matched_PES_Even_ms"])
 r_sb = (2.0 * r_half) / (1.0 + r_half)
+
 df_merged.to_csv(OUT_DIR / "congruency_matched_pes_participant_summary.csv", index=False)
 df_triplets.to_csv(OUT_DIR / "congruency_matched_pes_triplets.csv", index=False)
 df_reg_out.to_csv(OUT_DIR / "Table2d_Congruency_Matched_PES_Regression_N52.csv", index=False)
+
 print("=== Congruency-Matched PES Sensitivity Results (N = 52) ===")
 print(df_reg_out[["Term", "b", "SE_HC3", "t_HC3", "p_HC3", "HC3_Wald_F", "JZS_BF01_Span"]].to_string(index=False))
 print(f"\nOdd-Even Split-Half Reliability (n = {len(df_rel)} with >= 4 matched triplets): r_SB = {r_sb:.4f}")
