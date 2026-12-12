@@ -1,0 +1,15 @@
+participant_id,stage
+sub-001,Valid_RT_Accuracy_Below_60pct (18.75%)
+sub-012,Valid_RT_Accuracy_Below_60pct (50.75%)
+sub-016,"Low_Clean_Epochs (Err=3, Cor=288)"
+sub-033,"Low_Clean_Epochs (Err=0, Cor=67)"
+sub-035,"Low_Clean_Epochs (Err=2, Cor=47)"
+sub-040,"Low_Clean_Epochs (Err=1, Cor=200)"
+sub-042,"Low_Clean_Epochs (Err=4, Cor=200)"
+sub-043,"Low_Clean_Epochs (Err=2, Cor=310)"
+sub-044,"Low_Clean_Epochs (Err=1, Cor=30)"
+sub-046,"Low_Clean_Epochs (Err=2, Cor=68)"
+sub-056,"Low_Clean_Epochs (Err=5, Cor=42)"
+sub-059,"Low_Clean_Epochs (Err=0, Cor=0)"
+sub-067,"Low_Clean_Epochs (Err=5, Cor=139)"
+sub-068,"Low_Clean_Epochs (Err=3, Cor=70)"

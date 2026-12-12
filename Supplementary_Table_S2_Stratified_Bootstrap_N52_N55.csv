@@ -1,0 +1,9 @@
+Outcome,Predictor,b_Strict_N52,b_Prorated_N55,Delta_b,Boot_CI95_Low,Boot_CI95_High
+ΔERN (μV),Parental Education,0.4149,0.6071,0.1922,-0.1673,0.6827
+ΔERN (μV),Childhood Subjective SES,-0.4486,-0.5539,-0.1053,-0.3519,0.0613
+ΔERN (μV),Food Insecurity,0.0914,-0.0213,-0.1127,-0.281,-0.0042
+ΔERN (μV),HNC Adversity,0.3028,0.3216,0.0188,-0.0826,0.1189
+Local C–E–C PES (ms),Parental Education,-3.0695,-2.3109,0.7587,-1.8028,3.1406
+Local C–E–C PES (ms),Childhood Subjective SES,-1.6813,-1.8847,-0.2034,-1.1719,0.7314
+Local C–E–C PES (ms),Food Insecurity,-2.0984,-0.8945,1.2039,0.0602,3.7122
+Local C–E–C PES (ms),HNC Adversity,-0.0803,-0.9002,-0.8199,-2.2721,0.0416
