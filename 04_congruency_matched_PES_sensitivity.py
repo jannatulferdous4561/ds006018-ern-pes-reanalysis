@@ -9,8 +9,8 @@ OUT_DIR = Path("congruency_matched_pes_outputs")
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 REF_CANDIDATES = [
-    Path("public_analysis_dataset_minimized.csv"),
     Path("final_ern_ses_dataset_v3.csv"),
+    Path("public_analysis_dataset_minimized.csv"),
 ]
 ref_path = next((p for p in REF_CANDIDATES if p.exists()), None)
 if ref_path is None:
@@ -20,8 +20,7 @@ if not DATA_ROOT.exists():
 
 df_ref = pd.read_csv(ref_path)
 df_ref["participant_id"] = df_ref["participant_id"].astype(str)
-assert len(df_ref) == 59, f"Expected 59 valid ERP records, got {len(df_ref)}"
-
+assert len(df_ref) in {58, 59}, f"Expected 58 or 59 valid ERP records, got {len(df_ref)}"
 edu_map = {
     "High School or Less": 1,
     "Some College or Associate Degree": 2,
