@@ -9,14 +9,14 @@ import statsmodels.formula.api as smf
 # Standalone, fully reproducible sensitivity pipeline for congruency-matched PES.
 # ==============================================================================
 
-DATA_ROOT = Path("/content/data")
+DATA_ROOT = Path("/data/data")
 OUT_DIR = Path("congruency_matched_pes_outputs")
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 REF_CANDIDATES = [
     Path("public_analysis_dataset_minimized.csv"),
-    Path("/content/public_analysis_dataset_minimized.csv"),
-    Path("/content/drive/MyDrive/ERN_SES_Reproducibility_Freeze_VERIFIED/public_analysis_dataset_minimized.csv"),
+    Path("/data/public_analysis_dataset_minimized.csv"),
+    Path("/data/drive/MyDrive/ERN_SES_Reproducibility_Freeze_VERIFIED/public_analysis_dataset_minimized.csv"),
 ]
 ref_path = next((p for p in REF_CANDIDATES if p.exists()), None)
 if ref_path is None:
