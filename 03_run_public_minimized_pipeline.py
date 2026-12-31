@@ -166,6 +166,7 @@ for out in outs:
 
 pd.DataFrame(reg_rows).to_csv(os.path.join(OUT_DIR, f"Table2_Primary_Regression_HC3_N{N_STRICT}.csv"), index=False)
 pd.DataFrame(jbf_rows).to_csv(os.path.join(OUT_DIR, f"Table2b_Joint_Model_BF_N{N_STRICT}.csv"), index=False)
+pd.DataFrame(diag_rows).to_csv(os.path.join(OUT_DIR, f"Table2e_Diagnostics_Sensitivity_N{N_STRICT}.csv"), index=False)
 
 # 5. Table 3 & Table 3B (Bivariate TOST & Stretched-Beta Bayes Factors)
 biv_rows, bf_sens_rows = [], []
@@ -240,4 +241,4 @@ for out in outs:
         bf10 = bf10_zellner_siow_gprior(m_ols_2c.rsquared, N_STRICT, len(preds), float(r_scale))
         grid_rows.append({"Outcome": out, "Prior_Scale_r": round(float(r_scale), 4), "BF01": 1.0 / bf10, "BF10": bf10})
 pd.DataFrame(grid_rows).to_csv(os.path.join(OUT_DIR, f"Table2c_ZS_Prior_Grid_025_050_N{N_STRICT}.csv"), index=False)
-print("Complete manuscript pipeline finished (all 12 tables generated from raw data).")
+print("Public minimized pipeline finished (11 tables from public_analysis_dataset_minimized.csv; Table 6 needs raw EEG).")

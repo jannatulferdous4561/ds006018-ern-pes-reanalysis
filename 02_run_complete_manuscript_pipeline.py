@@ -194,6 +194,7 @@ for out in outs:
 
 pd.DataFrame(reg_rows).to_csv(os.path.join(OUT_DIR, f"Table2_Primary_Regression_HC3_N{N_STRICT}.csv"), index=False)
 pd.DataFrame(jbf_rows).to_csv(os.path.join(OUT_DIR, f"Table2b_Joint_Model_BF_N{N_STRICT}.csv"), index=False)
+pd.DataFrame(diag_rows).to_csv(os.path.join(OUT_DIR, f"Table2e_Diagnostics_Sensitivity_N{N_STRICT}.csv"), index=False)
 
 # 5. Table 3 & Table 3B (Bivariate TOST & Stretched-Beta Bayes Factors)
 biv_rows, bf_sens_rows = [], []

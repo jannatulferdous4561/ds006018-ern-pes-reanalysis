@@ -10,6 +10,7 @@ mne.set_log_level("ERROR")
 os.makedirs("data", exist_ok=True)
 openneuro.download(
     dataset="ds006018",
+    tag="1.2.2",  # dataset version cited in the README
     target_dir="data",
     include=["participants.tsv", "sub-*/eeg/*_task-flanker_events.tsv", "sub-*/eeg/*_task-flanker_eeg.*"],
 )

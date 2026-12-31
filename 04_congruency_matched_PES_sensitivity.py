@@ -8,12 +8,9 @@ DATA_ROOT = Path("data")
 OUT_DIR = Path("congruency_matched_pes_outputs")
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
-REF_CANDIDATES = [
-    Path("final_ern_ses_dataset_v3.csv"),
-    Path("public_analysis_dataset_minimized.csv"),
-]
-ref_path = next((p for p in REF_CANDIDATES if p.exists()), None)
-if ref_path is None:
+# The public file holds the composite scores used below; the extraction output of script 01 does not.
+ref_path = Path("public_analysis_dataset_minimized.csv")
+if not ref_path.exists():
     raise FileNotFoundError("Reference dataset not found.")
 if not DATA_ROOT.exists():
     raise FileNotFoundError(f"Event directory not found: {DATA_ROOT}. Run 01_extract_erp_and_behavior.py first.")
