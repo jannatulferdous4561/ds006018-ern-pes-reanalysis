@@ -160,7 +160,7 @@ for out in outs:
             "VIF": vifs.get(term, np.nan), "R2": fit.rsquared,
             "Joint_Wald_F": float(wf.fvalue), "Joint_Wald_p": float(wf.pvalue),
         })
-    for label, r_sc in [("Medium_0.3536", np.sqrt(2) / 4), ("Wide_0.5000", 0.5), ("Unit_1.0000", 1.0)]:
+    for label, r_sc in [("Medium_0.3536", np.sqrt(2) / 4), ("Wide_0.5000", 0.5), ("Unit_1.0000", 1.0), ("JASP_Medium_0.7071", np.sqrt(2) / 2), ("Ultrawide_1.4142", np.sqrt(2))]:
         bf10 = bf10_zellner_siow_gprior(m_ols.rsquared, N_STRICT, len(preds), r_sc)
         jbf_rows.append({"Outcome": out, "N": N_STRICT, "Prior_Scale": label, "R2_Full": m_ols.rsquared, "BF10_Full_vs_Int": bf10, "BF01_Int_vs_Full": 1.0 / bf10})
 

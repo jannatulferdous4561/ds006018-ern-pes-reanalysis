@@ -96,6 +96,8 @@ for sub in df_ref["participant_id"]:
             continue
         if (pre["orig_idx"] == err["orig_idx"] - 1) and (post["orig_idx"] == err["orig_idx"] + 1):
             if bool(pre["correct"]) and (not bool(err["correct"])) and bool(post["correct"]):
+                # Matched triplets are a subset of the primary non-overlapping triplets (Table 2d).
+                last_used_m = int(post["orig_idx"])
                 if pre["congruency"] == post["congruency"]:
                     diff_ms = float(post["rt"] - pre["rt"])
                     matched_diffs.append(diff_ms)
@@ -115,7 +117,6 @@ for sub in df_ref["participant_id"]:
                         "post_rt_ms": float(post["rt"]),
                         "triplet_pes_ms": diff_ms,
                     })
-                    last_used_m = int(post["orig_idx"])
 
     participant_rows.append({
         "participant_id": sub,
@@ -145,10 +146,11 @@ assert len(df_n52) == 52, f"Expected N=52 strict complete cases, got {len(df_n52
 
 formula = "Matched_PES_ms ~ Parental_Edu + Childhood_Subj_SES + Food_Insecurity + HNC_Adversity"
 ols_fit = smf.ols(formula, data=df_n52).fit()
-hc3_fit = smf.ols(formula, data=df_n52).fit(cov_type="HC3")
+hc3_fit = smf.ols(formula, data=df_n52).fit(cov_type="HC3", use_t=True)
 wald_res = hc3_fit.wald_test(
     "Parental_Edu = 0, Childhood_Subj_SES = 0, Food_Insecurity = 0, HNC_Adversity = 0",
     scalar=True,
+    use_f=True,
 )
 
 def jzs_bf01_regression(n: int, p: int, r2: float, r_scale: float) -> float:
